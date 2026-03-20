@@ -1,0 +1,102 @@
+/* ============================================================
+   charts.css — Analytics Chart Card, Tabs, Panels & Legend
+   ============================================================ */
+
+/* ── Chart Card ── */
+.chart-card {
+  grid-column: 1 / -1;
+  animation-delay: 0.22s;
+}
+
+/* ── Tab Bar ── */
+.chart-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  width: fit-content;
+}
+
+.chart-tab {
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  transition: all 0.2s;
+}
+
+.chart-tab.active {
+  background: rgba(59, 130, 246, 0.15);
+  color: var(--accent-blue);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+}
+
+.chart-tab:hover:not(.active) {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ── Panels ── */
+.chart-panel {
+  display: none;
+}
+
+.chart-panel.active {
+  display: block;
+}
+
+/* ── Canvas Wrapper ── */
+.chart-wrap {
+  position: relative;
+  width: 100%;
+}
+
+/* ── Legend ── */
+.chart-legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .chart-tabs {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+  
+  .chart-tab {
+    flex: 1;
+    text-align: center;
+  }
+  
+  .chart-legend {
+    justify-content: center;
+  }
+}

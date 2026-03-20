@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Attendance Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- Original CSS -->
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/charts.css" />
+  <!-- New auth + user CSS -->
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════════
+       AUTH MODAL — shown when logged out
+  ══════════════════════════════════════════════════════ -->
+  <div id="authOverlay" class="auth-overlay">
+    <div class="auth-card">
+
+      <div class="auth-brand">
+        <svg width="36" height="36" viewBox="0 0 36 36">
+          <rect width="36" height="36" rx="10" fill="url(#brandGrad)"/>
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="36" y2="36">
+              <stop stop-color="#3b82f6"/><stop offset="1" stop-color="#8b5cf6"/>
+            </linearGradient>
+          </defs>
+          <text x="5" y="25" font-size="18" fill="white" font-family="sans-serif" font-weight="bold">A%</text>
+        </svg>
+        <div>
+          <div class="auth-brand-name">Smart Attendance</div>
+          <div class="auth-brand-sub">Academic Assistant</div>
+        </div>
+      </div>
+
+      <!-- Tab switcher -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Login</button>
+        <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Register</button>
+      </div>
+
+      <!-- Login form -->
+      <div id="formLogin">
+        <div class="field-group">
+          <label>Email address</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doLogin()" />
+        </div>
+        <div class="field-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" />
+        </div>
+        <p class="auth-err" id="loginErr"></p>
+        <button class="auth-btn" id="loginBtn" onclick="doLogin()">Login →</button>
+      </div>
+
+      <!-- Register form -->
+      <div id="formRegister" style="display:none">
+        <div class="field-group">
+          <label>Full name</label>
+          <input type="text" id="regName" placeholder="Rahul Sharma" onkeydown="if(event.key==='Enter')doRegister()" />
+        </div>
+        <div class="field-group">
+          <label>Email address</label>
+          <input type="email" id="regEmail" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doRegister()" />
+        </div>
+        <div class="field-group">
+          <label>Password <span style="color:var(--muted);font-weight:300">(min. 6 characters)</span></label>
+          <input type="password" id="regPassword" placeholder="••••••••" onkeydown="if(event.key==='Enter')doRegister()" />
+        </div>
+        <p class="auth-err" id="regErr"></p>
+        <button class="auth-btn" id="regBtn" onclick="doRegister()">Create account →</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       TOP NAVBAR — shown when logged in
+  ══════════════════════════════════════════════════════ -->
+  <nav class="topnav" id="topNav" style="display:none">
+    <div class="nav-left">
+      <svg width="22" height="22" viewBox="0 0 36 36">
+        <rect width="36" height="36" rx="10" fill="url(#navGrad)"/>
+        <defs>
+          <linearGradient id="navGrad" x1="0" y1="0" x2="36" y2="36">
+            <stop stop-color="#3b82f6"/><stop offset="1" stop-color="#8b5cf6"/>
+          </linearGradient>
+        </defs>
+        <text x="5" y="25" font-size="18" fill="white" font-family="sans-serif" font-weight="bold">A%</text>
+      </svg>
+      <span class="nav-title">Smart Attendance</span>
+    </div>
+    <div class="nav-right">
+      <span class="nav-greeting" id="navGreeting">—</span>
+      <button class="nav-btn" onclick="openSavedPanel()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+          <polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/>
+        </svg>
+        Saved
+      </button>
+      <button class="nav-btn nav-btn-danger" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════
+       SAVED SESSIONS PANEL (slide-in drawer)
+  ══════════════════════════════════════════════════════ -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeSavedPanel()"></div>
+  <div class="sessions-drawer" id="sessionsDrawer">
+    <div class="drawer-header">
+      <span class="drawer-title">Saved Sessions</span>
+      <button class="drawer-close" onclick="closeSavedPanel()">✕</button>
+    </div>
+    <div id="sessionList" class="session-list">
+      <p class="empty-msg">No saved sessions yet.</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       MAIN APP (your original calculator)
+  ══════════════════════════════════════════════════════ -->
+  <div class="wrapper">
+
+    <header class="header">
+      <div class="badge">
+        <svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="currentColor"/></svg>
+        Academic Assistant
+      </div>
+      <h1>Smart Attendance<br/>Calculator</h1>
+      <p>Real-time insights · Predictions · Smart guidance</p>
+    </header>
+
+    <main class="main-grid">
+
+      <!-- Progress Ring Card -->
+      <div class="card progress-card">
+        <div class="circle-wrap">
+          <svg class="ring-svg" width="140" height="140" viewBox="0 0 140 140">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="var(--accent-blue)" />
+                <stop offset="100%" stop-color="var(--accent-purple)" />
+              </linearGradient>
+              <linearGradient id="ringWarn" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#eab308" />
+                <stop offset="100%" stop-color="#f97316" />
+              </linearGradient>
+              <linearGradient id="ringDanger" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ef4444" />
+                <stop offset="100%" stop-color="#dc2626" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="70" cy="70" r="58"/>
+            <circle class="ring-progress" id="ringEl" cx="70" cy="70" r="58"/>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-pct" id="ringPct">0%</div>
+            <div class="ring-sub">Attendance</div>
+          </div>
+        </div>
+
+        <div class="progress-info">
+          <div class="status-chip safe" id="statusChip">
+            <span class="status-dot"></span>
+            <span id="statusText">Safe Zone</span>
+          </div>
+          <div class="stat-row">
+            <div class="stat-item">
+              <div class="stat-val neutral" id="totalClasses">—</div>
+              <div class="stat-desc">Total Classes</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-val neutral" id="attendedClasses">—</div>
+              <div class="stat-desc">Attended</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-val neutral" id="missedClasses">—</div>
+              <div class="stat-desc">Missed</div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="stat-row">
+            <div class="stat-item">
+              <div class="stat-val" id="extraStatVal">—</div>
+              <div class="stat-desc" id="extraStatDesc">Classes to attend</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-val neutral" id="targetDisplay">—</div>
+              <div class="stat-desc">Target</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inputs Card -->
+      <div class="card" style="animation-delay:0.05s">
+        <div class="card-label">Inputs</div>
+        <div class="input-group">
+          <label>Total Classes</label>
+          <div class="input-helper">
+            <button class="step-btn" onclick="stepInput('total',-1)">−</button>
+            <input type="number" id="totalInput" min="0" placeholder="e.g. 100" oninput="calculate()" />
+            <button class="step-btn" onclick="stepInput('total',1)">+</button>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Classes Attended</label>
+          <div class="input-helper">
+            <button class="step-btn" onclick="stepInput('attended',-1)">−</button>
+            <input type="number" id="attendedInput" min="0" placeholder="e.g. 72" oninput="calculate()" />
+            <button class="step-btn" onclick="stepInput('attended',1)">+</button>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Target Attendance</label>
+          <select id="targetInput" onchange="calculate()">
+            <option value="75">75% — Minimum</option>
+            <option value="80" selected>80% — Standard</option>
+            <option value="90">90% — Excellence</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Insight Card -->
+      <div class="card insight-card" style="animation-delay:0.1s">
+        <div class="card-label">Smart Insights</div>
+        <div class="insight-message" id="insightMsg">
+          <p>Enter your attendance details to get personalized insights and recommendations.</p>
+        </div>
+      </div>
+
+      <!-- Prediction Card -->
+      <div class="card prediction-card" style="grid-column:1/-1;animation-delay:0.15s">
+        <div class="card-label">Future Prediction</div>
+        <div class="slider-wrap">
+          <div class="slider-header">
+            <label style="margin:0;font-size:12px">Upcoming classes you'll attend</label>
+            <span class="slider-val" id="sliderVal">+0</span>
+          </div>
+          <input type="range" id="futureSlider" min="0" max="50" value="0" oninput="updatePrediction()" />
+          <div class="prediction-result">
+            <div class="prediction-pct" id="predPct">— %</div>
+            <div class="prediction-info" id="predInfo">Projected attendance will appear here.<br/>Adjust the slider to simulate future scenarios.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Card -->
+      <div class="card chart-card" style="grid-column:1/-1;animation-delay:0.2s">
+        <div class="card-label">Attendance Analytics</div>
+        <div class="chart-tabs">
+          <button class="chart-tab active" onclick="switchChartTab('breakdown')">Breakdown</button>
+          <button class="chart-tab" onclick="switchChartTab('trend')">Trend</button>
+          <button class="chart-tab" onclick="switchChartTab('target')">Target Gap</button>
+        </div>
+        <div class="chart-panel active" id="panel-breakdown">
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span>Attended</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#ef4444"></span>Missed</span>
+          </div>
+          <div class="chart-wrap" style="height:260px"><canvas id="breakdownChart"></canvas></div>
+        </div>
+        <div class="chart-panel" id="panel-trend">
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#06b6d4;border-radius:50%"></span>Attendance %</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#8b5cf6;border-radius:50%"></span>Target %</span>
+          </div>
+          <div class="chart-wrap" style="height:260px"><canvas id="trendChart"></canvas></div>
+        </div>
+        <div class="chart-panel" id="panel-target">
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#22c55e"></span>Above target</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#eab308"></span>Warning</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#ef4444"></span>Danger</span>
+          </div>
+          <div class="chart-wrap" style="height:260px"><canvas id="targetChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Action Buttons (original + new Save button) -->
+      <div class="actions" style="grid-column:1/-1">
+        <button class="btn btn-ghost" onclick="resetAll()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+          </svg>
+          Reset
+        </button>
+        <button class="btn btn-ghost" onclick="copyResult()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          Copy
+        </button>
+        <!-- NEW: Save button (only visible when logged in) -->
+        <button class="btn btn-primary" id="saveBtn" onclick="saveSession()" style="display:none">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/>
+          </svg>
+          Save Session
+        </button>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div class="copy-toast" id="copyToast"></div>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+  <!-- Original scripts (unchanged) -->
+  <script src="js/calculator.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- New auth + session scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/sessions.js"></script>
+
+</body>
+</html>
